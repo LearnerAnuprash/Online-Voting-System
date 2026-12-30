@@ -1,0 +1,14 @@
+{
+  "name": "matdan-face-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal face detection / embedding service for the Matdan voting plugin",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "@tensorflow/tfjs": "4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@vladmandic/face-api": "1.7.15",
+    "sharp": "^0.34.0"
+  }
+}

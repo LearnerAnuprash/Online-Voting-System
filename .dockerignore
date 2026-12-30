@@ -1,0 +1,5 @@
+.git
+.env
+tests
+services
+**/node_modules
