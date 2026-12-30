@@ -1,0 +1,2 @@
+<?php defined('ABSPATH') || exit; /* Neutral ballot-box mark. The State emblem is not used: it needs official permission. */ ?>
+<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="20" width="40" height="24" rx="4" fill="#1e3a8a"/><rect x="13" y="25" width="22" height="4" rx="2" fill="#fff"/><path d="M15 4h18v23H15z" fill="#fff" stroke="#d7263d" stroke-width="2.5"/><path d="m19 14 4 4 7-8" fill="none" stroke="#d7263d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>

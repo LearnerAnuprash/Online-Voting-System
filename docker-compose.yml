@@ -1,0 +1,67 @@
+name: matdan
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: matdan
+      MARIADB_USER: matdan
+      MARIADB_PASSWORD: ${DB_PASSWORD:?run bin/setup.sh}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  face:
+    build: services/face
+    restart: unless-stopped
+    environment:
+      FACE_SERVICE_TOKEN: ${FACE_SERVICE_TOKEN:?run bin/setup.sh}
+    # No published port: only WordPress can reach it.
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      face: { condition: service_healthy }
+    ports: ["127.0.0.1:${WEB_PORT:-8090}:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: matdan
+      WORDPRESS_DB_USER: matdan
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: md_
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_POST_REVISIONS', 5);
+      MATDAN_KEY: ${MATDAN_KEY:?run bin/setup.sh}
+      MATDAN_PRIVATE_DIR: /var/matdan-private
+      MATDAN_FACE_URL: http://face:3000
+      MATDAN_FACE_TOKEN: ${FACE_SERVICE_TOKEN}
+      MATDAN_SMTP_HOST: ${SMTP_HOST:-mail}
+      MATDAN_SMTP_PORT: ${SMTP_PORT:-1025}
+      MATDAN_SMTP_USER: ${SMTP_USER:-}
+      MATDAN_SMTP_PASS: ${SMTP_PASS:-}
+      MATDAN_MAIL_FROM: ${MAIL_FROM:-no-reply@matdan.example}
+    volumes:
+      - wp:/var/www/html
+      - private:/var/matdan-private
+      - ./wp-content/plugins/matdan:/var/www/html/wp-content/plugins/matdan:ro
+      - ./wp-content/themes/matdan-portal:/var/www/html/wp-content/themes/matdan-portal:ro
+
+  # Development inbox. Point SMTP_HOST at a real server in production.
+  mail:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+
+volumes:
+  db:
+  wp:
+  private:
